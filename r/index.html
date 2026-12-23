@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="v" content="2"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>영어 자료</title><meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:#fff;color:#15191D;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:16.5px;line-height:1.7;letter-spacing:-.01em;word-break:keep-all}
+#gate{max-width:390px;margin:0 auto;padding:11vh 22px 40px}#gate h1{font-size:32px;font-weight:800;line-height:1.3;letter-spacing:-.045em;margin:0 0 10px;padding-top:20px;border-top:3px solid #15191D}#gate p{margin:0 0 30px;color:#59626B}
+label{display:block;font-weight:700;font-size:15px;margin-bottom:8px}input{width:100%;height:68px;font-size:33px;font-weight:700;letter-spacing:.14em;text-indent:.14em;text-align:center;border:0;border-radius:0;background:#CBD5DE;color:#15191D;-webkit-appearance:none;appearance:none;font-family:inherit;font-variant-numeric:tabular-nums}input:focus{outline:3px solid #15191D;outline-offset:-3px}
+button{width:100%;height:58px;margin-top:10px;border:0;border-radius:0;background:#15191D;color:#fff;font-size:17.5px;font-weight:700;font-family:inherit;cursor:pointer}button:disabled{background:#59626B}#msg{min-height:28px;margin:14px 0 0;color:#B8381C;font-weight:700;font-size:15px}
+</style></head><body>
+<form id="gate"><h1>번호를 넣어 주세요</h1><p>선생님이 보내 드린 자료입니다. 함께 안내해 드린 숫자 여덟 자리를 넣으면 열립니다.</p>
+<label for="pin">숫자 여덟 자리</label><input id="pin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autofocus><button id="go">열기</button><div id="msg" role="alert"></div></form><div id="view" hidden></div>
+<script>
+const API="https://script.google.com/macros/s/AKfycbyzfSefGGMbJOtvpv1sbkOC9lITnAe258SVeJqNr8t-dt03XTz57DvJla104keRUu_k/exec",K=location.hash.slice(1),$=i=>document.getElementById(i);
+const T=m=>m>90?Math.ceil(m/60)+'시간':m+'분';
+const M={no:r=>'번호가 맞지 않습니다. '+r.left+'번 더 틀리면 '+T(r.m)+' 동안 닫힙니다.',wait:r=>'번호가 여러 번 틀려 잠시 닫아 두었습니다. '+T(r.m)+' 뒤에 다시 넣어 주세요. 급하시면 선생님께 말씀해 주세요.',end:()=>'볼 수 있는 기간이 끝났습니다.',link:()=>'링크가 맞지 않습니다. 받으신 링크를 다시 눌러 주세요.',busy:()=>'잠시 뒤에 다시 눌러 주세요.'};
+function done(t){$('go').disabled=false;$('go').textContent='열기';$('msg').textContent=t;$('pin').value='';$('pin').focus()}
+if(K)fetch(API,{method:'POST',body:'{}',credentials:'omit'}).catch(()=>{});
+$('pin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,8)});
+$('gate').addEventListener('submit',e=>{e.preventDefault();const p=$('pin').value;if(p.length!==8){$('msg').textContent='숫자 여덟 자리를 넣어 주세요.';return}
+$('go').disabled=true;$('go').textContent='여는 중입니다';$('msg').textContent='';
+ask(p)});
+async function ask(p){let r;try{r=await(await fetch(API,{method:'POST',body:JSON.stringify({k:K,pin:p}),redirect:'follow',credentials:'omit'})).json()}catch(e){return done('연결이 끊겼습니다. 다시 눌러 주세요.')}
+if(!r||r.r!=='ok')return done(r&&M[r.r]?M[r.r](r):'다시 눌러 주세요.');if(/^\s*<!doctype/i.test(r.html)){document.open();document.write(r.html);document.close();return}$('gate').remove();const v=$('view');v.innerHTML=r.html;v.hidden=false;scrollTo(0,0);start(v)}
+function start(v){const a=[...v.querySelectorAll('nav a')],s=a.map(x=>v.querySelector(x.getAttribute('href')));a.forEach((x,i)=>x.addEventListener('click',e=>{e.preventDefault();s[i].scrollIntoView({behavior:'smooth'})}));
+const f=()=>{let k=0;s.forEach((e,i)=>{if(e.getBoundingClientRect().top<120)k=i});if(innerHeight+scrollY>=document.body.scrollHeight-4)k=s.length-1;a.forEach((x,i)=>x.classList.toggle('on',i===k))};addEventListener('scroll',f,{passive:true});f()}
+</script></body></html>
